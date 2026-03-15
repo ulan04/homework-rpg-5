@@ -1,0 +1,44 @@
+@startuml
+class DungeonFacade {
+  +runAdventure(hero: HeroProfile, boss: BossEnemy, action: AttackAction): AdventureResult
+  +setRandomSeed(seed: long): DungeonFacade
+}
+
+class PreparationService {
+  +prepare(hero: HeroProfile, boss: BossEnemy, action: AttackAction): String
+}
+
+class BattleService {
+  +setRandomSeed(seed: long): BattleService
+  +battle(hero: HeroProfile, boss: BossEnemy, action: AttackAction, prepNote: String): AdventureResult
+}
+
+class RewardService {
+  +determineReward(result: AdventureResult): String
+}
+
+class AdventureResult {
+  +winner: String
+  +rounds: int
+  +reward: String
+  +addLine(line: String)
+  +getLog(): List<String>
+}
+
+class HeroProfile
+class BossEnemy
+interface AttackAction
+
+DungeonFacade --> PreparationService
+DungeonFacade --> BattleService
+DungeonFacade --> RewardService
+DungeonFacade --> AdventureResult
+BattleService --> AdventureResult
+BattleService --> HeroProfile
+BattleService --> BossEnemy
+BattleService --> AttackAction
+PreparationService --> HeroProfile
+PreparationService --> BossEnemy
+PreparationService --> AttackAction
+RewardService --> AdventureResult
+@enduml

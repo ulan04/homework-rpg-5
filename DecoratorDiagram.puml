@@ -1,0 +1,21 @@
+@startuml
+interface AttackAction {
+  +getActionName(): String
+  +getDamage(): int
+  +getEffectSummary(): String
+}
+
+class BasicAttack implements AttackAction
+abstract class ActionDecorator implements AttackAction
+ActionDecorator o- AttackAction : wraps
+
+class FireRuneDecorator
+class PoisonCoatingDecorator
+class CriticalFocusDecorator
+
+AttackAction <|.. BasicAttack
+AttackAction <|.. ActionDecorator
+ActionDecorator <|-- FireRuneDecorator
+ActionDecorator <|-- PoisonCoatingDecorator
+ActionDecorator <|-- CriticalFocusDecorator
+@enduml

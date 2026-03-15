@@ -7,19 +7,16 @@ public class PoisonCoatingDecorator extends ActionDecorator {
 
     @Override
     public String getActionName() {
-        // TODO: Decide how this decorator changes the visible action name.
-        return super.getActionName();
+        return super.getActionName() + " + Poison Coating";
     }
 
     @Override
     public int getDamage() {
-        // TODO: Add poison-related behavior on top of wrapped damage.
-        return super.getDamage();
+        return super.getDamage() + 3;
     }
 
     @Override
     public String getEffectSummary() {
-        // TODO: Append or compose the poison effect description.
-        return super.getEffectSummary();
+        return super.getEffectSummary() + " | applies venom (+3)";
     }
 }

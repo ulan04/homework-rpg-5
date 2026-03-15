@@ -14,22 +14,56 @@ public class BattleService {
         return this;
     }
 
-    public AdventureResult battle(HeroProfile hero, BossEnemy boss, AttackAction action) {
-        // TODO: Implement the battle flow.
-        // Questions to answer:
-        // - Who attacks first?
-        // - How many rounds are allowed?
-        // - How is damage resolved?
-        // - How will randomness affect the result, if at all?
+    public AdventureResult battle(HeroProfile hero, BossEnemy boss, AttackAction action, String preparationNote) {
         AdventureResult result = new AdventureResult();
-        result.setWinner("TODO");
-        result.setRounds(0);
-        result.setReward("TODO");
-        result.addLine("TODO: implement battle logic");
+        if (preparationNote != null && !preparationNote.isBlank()) {
+            result.addLine(preparationNote);
+        }
 
-        // Keep the field in use so students can decide whether to rely on it.
-        if (random.nextInt(1) == 0) {
-            // TODO: Replace placeholder branch with real deterministic or random logic.
+        if (hero == null || boss == null || action == null) {
+            result.setWinner("Invalid setup");
+            result.setRounds(0);
+            result.addLine("Battle aborted: missing participants or action.");
+            return result;
+        }
+
+        final int maxRounds = 10;
+        int rounds = 0;
+
+        while (hero.isAlive() && boss.isAlive() && rounds < maxRounds) {
+            rounds++;
+            result.addLine("Round " + rounds + ":");
+
+            int heroDamage = Math.max(0, action.getDamage());
+            boss.takeDamage(heroDamage);
+            result.addLine("  Hero uses " + action.getActionName() + " for " + heroDamage
+                    + " damage (" + action.getEffectSummary() + ")");
+            if (!boss.isAlive()) {
+                result.addLine("  Boss is defeated.");
+                break;
+            }
+
+            int variance = random.nextInt(5) - 2; // -2..2 variance for slight unpredictability
+            int bossDamage = Math.max(0, boss.getAttackPower() + variance);
+            hero.takeDamage(bossDamage);
+            result.addLine("  Boss strikes back for " + bossDamage + " damage.");
+            if (!hero.isAlive()) {
+                result.addLine("  Hero falls.");
+            }
+        }
+
+        result.setRounds(rounds);
+        result.addLine("Final HP -> Hero: " + hero.getHealth() + ", Boss: " + boss.getHealth());
+
+        if (hero.isAlive() && !boss.isAlive()) {
+            result.setWinner(hero.getName());
+        } else if (!hero.isAlive() && boss.isAlive()) {
+            result.setWinner(boss.getName());
+        } else if (!hero.isAlive() && !boss.isAlive()) {
+            result.setWinner("Double KO");
+        } else {
+            // Fallback winner when max rounds reached
+            result.setWinner(hero.getHealth() >= boss.getHealth() ? hero.getName() : boss.getName());
         }
 
         return result;

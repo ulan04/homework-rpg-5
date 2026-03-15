@@ -14,32 +14,22 @@ public class Main {
     public static void main(String[] args) {
         System.out.println("=== Homework 5 Demo: Decorator + Facade ===\n");
 
-        // TODO: Create a hero and a boss with your own meaningful stats.
-        HeroProfile hero = new HeroProfile("TODO Hero", 100);
-        BossEnemy boss = new BossEnemy("TODO Boss", 120, 15);
-
-        // TODO: Start with a base action and then create several decorated versions.
-        AttackAction basic = new BasicAttack("Strike", 10);
-        AttackAction enhanced = new FireRuneDecorator(
-                new PoisonCoatingDecorator(
-                        new CriticalFocusDecorator(basic)
-                )
-        );
+        AttackAction basic = new BasicAttack("Blade Slash", 12);
+        AttackAction fireBlade = new FireRuneDecorator(basic);
+        AttackAction poisonBlade = new PoisonCoatingDecorator(basic);
+        AttackAction criticalFlame = new CriticalFocusDecorator(new FireRuneDecorator(new PoisonCoatingDecorator(basic)));
 
         System.out.println("--- Decorator Preview ---");
-        System.out.println("Base action: " + basic.getActionName());
-        System.out.println("Base damage: " + basic.getDamage());
-        System.out.println("Base effects: " + basic.getEffectSummary());
-        System.out.println();
-        System.out.println("Enhanced action: " + enhanced.getActionName());
-        System.out.println("Enhanced damage: " + enhanced.getDamage());
-        System.out.println("Enhanced effects: " + enhanced.getEffectSummary());
-
-        // TODO: Replace the placeholder preview above with richer proof of runtime composition.
+        printAction("Base", basic);
+        printAction("Fire only", fireBlade);
+        printAction("Poison only", poisonBlade);
+        printAction("Critical + Fire + Poison", criticalFlame);
 
         System.out.println("\n--- Facade Preview ---");
+        HeroProfile hero = new HeroProfile("Aria of Dawn", 90);
+        BossEnemy boss = new BossEnemy("Obsidian Warden", 130, 18);
         DungeonFacade facade = new DungeonFacade().setRandomSeed(42L);
-        AdventureResult result = facade.runAdventure(hero, boss, enhanced);
+        AdventureResult result = facade.runAdventure(hero, boss, criticalFlame);
 
         System.out.println("Winner: " + result.getWinner());
         System.out.println("Rounds: " + result.getRounds());
@@ -48,11 +38,12 @@ public class Main {
             System.out.println(line);
         }
 
-        // TODO: Expand this demo so it clearly proves:
-        // 1) multiple decorator combinations
-        // 2) one full dungeon run through the facade
-        // 3) readable final summary
-
         System.out.println("\n=== Demo Complete ===");
+    }
+
+    private static void printAction(String label, AttackAction action) {
+        System.out.println(label + " -> " + action.getActionName());
+        System.out.println("   Damage: " + action.getDamage());
+        System.out.println("   Effects: " + action.getEffectSummary());
     }
 }
